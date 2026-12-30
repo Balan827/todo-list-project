@@ -52,7 +52,7 @@ To modify an existing task:
 
 1. Locate the task you want to change.
 2. Select its edit control.
-3. Modify the task description or due date.
+3. Modify the task description.
 4. Save the changes.
 
 The updated information should appear in the task list.
@@ -74,7 +74,7 @@ To remove a task:
 
 1. Locate the task you want to delete.
 2. Select its delete control.
-3. Confirm the deletion if the application displays a confirmation prompt.
+3. Confirm the deletion.
 
 The task will be removed from the task list and database.
 
