@@ -56,6 +56,11 @@ app.put("/tasks/:id", (req, res) => {
     db.run(
         "UPDATE tasks SET completed=? WHERE id=?",
         [completed, req.params.id], 
+    const { text, completed } = req.body;
+
+    db.run(
+        "UPDATE tasks SET text=?, completed=? WHERE id=?",
+        [text, completed, req.params.id], 
         function(err) {
             if (err) {
                 res.status(500).send(err);

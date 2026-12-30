@@ -32,6 +32,7 @@ function updateCounters() {
 function createTask(task) {
     const li = document.createElement("li");
     //li.dataset.id = task.id;
+    li.dataset.id = task.id;
 
     li.innerHTML = `
     <label>
@@ -56,7 +57,8 @@ const taskSpan = li.querySelector("span");
 const deleteBtn = li.querySelector(".delete-btn");
 
 //when checkbox checked, moves to completed list
-checkbox.addEventListener("click", function() {
+//updates HTML and SQLite db
+checkbox.addEventListener("change", async function () {
     li.classList.toggle("completed", checkbox.checked);
     updateCounters();
     saveTasks();
@@ -65,7 +67,7 @@ checkbox.addEventListener("click", function() {
 
 //promt function displays dialogue box asking for user input
 //if cond checks if there is input to display
-editBtn.addEventListener("click", function () {
+editBtn.addEventListener("click", async function () {
     const update = prompt("Edit task: ", taskSpan.textContent);
     if (update !== null) {
         taskSpan.textContent = update;
@@ -76,6 +78,19 @@ editBtn.addEventListener("click", function () {
         updateCounters();
         saveTasks();
     }
+
+    taskSpan.textContent = update;
+
+    await fetch(`/tasks/${li.dataset.id}`, {
+        method: "PUT",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            text: update,
+            completed: checkbox.checked
+        })
+    });
 });
 
 deleteBtn.addEventListener("click", function() {
@@ -83,9 +98,46 @@ deleteBtn.addEventListener("click", function() {
         li.remove();
         updateCounters();
         saveTasks();
+deleteBtn.addEventListener("click", async function() {
+    if (!confirm("Are you sure you want to delete this task?")) {
+        return;
     }
-});
+
+    await fetch(`/tasks/${li.dataset.id}`, {
+        method: "DELETE"
+    });
+    
+    li.remove();
     updateCounters();
+    });
+}
+
+
+async function addTask() {
+    const task = inputBox.value.trim();
+
+    if(!task) {
+        alert("Please enter a task:");
+        console.log("No task added");
+        return;
+    }
+    const response = await fetch("/tasks", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            text: task
+        })
+
+    });
+
+    const newTask = await response.json();
+    createTask(newTask);
+
+    //clear input field
+    inputBox.value = "";
+
 }
 
 
@@ -128,3 +180,16 @@ window.onload = function() {
         
     updateCounters();
 };
+//read current tasks when refeshing/reloading page
+async function loadTasks() {
+    listContainer.innerHTML = "";
+
+    const response = await fetch("/tasks");
+    const tasks = await response.json();
+
+    tasks.forEach(createTask);
+    updateCounters();
+}
+
+//load tasks when the page opens
+window.onload = loadTasks;
