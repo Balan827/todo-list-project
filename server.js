@@ -16,7 +16,8 @@ const db = new sqlite3.Database("database.db");
 //create tasks table
 db.run(`CREATE TABLE IF NOT EXISTS tasks (id INTEGER PRIMARY KEY AUTOINCREMENT, 
     text TEXT NOT NULL, 
-    completed INTEGER DEFAULT 0)`);
+    completed INTEGER DEFAULT 0,
+    dueDate TEXT)`);
 
 //get all tasks
 app.get("/tasks", (req, res) => {
@@ -31,18 +32,20 @@ app.get("/tasks", (req, res) => {
 
 //add a task
 app.post("/tasks", (req, res) => {
-    const { text } = req.body;
+    const { text, dueDate } = req.body;
 
     db.run(
-        "INSERT INTO tasks(text) VALUES(?)", [text], 
+        "INSERT INTO tasks(text, dueDate) VALUES(?, ?)", [text, dueDate], 
+
         function(err) {
             if (err) {
                 res.status(500).send(err);
             } else {
                 res.json({
                     id: this.lastID, 
-                    text: text, 
-                    completed: false 
+                    text,
+                    completed: false,
+                    dueDate
                 });
             }
         }
@@ -51,11 +54,11 @@ app.post("/tasks", (req, res) => {
 
 //update task completion
 app.put("/tasks/:id", (req, res) => {
-    const { completed } = req.body;
+    const { text, completed, dueDate } = req.body;
 
     db.run(
-        "UPDATE tasks SET completed=? WHERE id=?",
-        [completed, req.params.id], 
+        "UPDATE tasks SET text=?, completed=?, dueDate=? WHERE id=?",
+        [text, completed, dueDate, req.params.id], 
         function(err) {
             if (err) {
                 res.status(500).send(err);
