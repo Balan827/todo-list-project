@@ -51,6 +51,11 @@ app.post("/tasks", (req, res) => {
 
 //update task completion
 app.put("/tasks/:id", (req, res) => {
+    const { completed } = req.body;
+
+    db.run(
+        "UPDATE tasks SET completed=? WHERE id=?",
+        [completed, req.params.id], 
     const { text, completed } = req.body;
 
     db.run(
